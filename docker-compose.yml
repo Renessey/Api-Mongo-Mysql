@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  # ─────────────────────────────────────────
+  #  Banco Relacional — MySQL
+  # ─────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_banco
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_SENHA}
+      MYSQL_DATABASE: ${MYSQL_BANCO}
+      MYSQL_USER: ${MYSQL_USUARIO}
+      MYSQL_PASSWORD: ${MYSQL_SENHA}
+    ports:
+      - "3307:3306"
+    volumes:
+      - dados_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rede_app
+
+  # ─────────────────────────────────────────
+  #  Banco Não-Relacional — MongoDB
+  # ─────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb_banco
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USUARIO}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_SENHA}
+      MONGO_INITDB_DATABASE: ${MONGO_BANCO}
+    ports:
+      - "27017:27017"
+    volumes:
+      - dados_mongo:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rede_app
+
+  # ─────────────────────────────────────────
+  #  Aplicação Node.js
+  # ─────────────────────────────────────────
+  app:
+    build: .
+    container_name: node_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${PORTA_APP}:${PORTA_APP}"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    networks:
+      - rede_app
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  dados_mysql:
+  dados_mongo:
+
+networks:
+  rede_app:
+    driver: bridge

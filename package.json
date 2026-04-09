@@ -1,0 +1,25 @@
+{
+  "name": "projeto-node-dual-banco",
+  "version": "1.0.0",
+  "description": "API REST com MySQL e MongoDB utilizando arquitetura em camadas",
+  "main": "src/servidor.js",
+  "scripts": {
+    "iniciar": "node src/servidor.js",
+    "dev": "nodemon src/servidor.js",
+    "seed": "node scripts/popular-banco.js"
+  },
+  "keywords": ["nodejs", "mysql", "mongodb", "docker", "rest-api"],
+  "author": "Desenvolvedor",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.4.1",
+    "mysql2": "^3.10.0",
+    "sequelize": "^6.37.3",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}
